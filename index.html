@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>soave. формат контента</title>
+<meta name="description" content="Как мы ведём Instagram Soave: кто героиня, как выглядит кадр, как собирается сетка, что нельзя.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,100..900&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--k:#0D0D0D;--b:#F6F5F1;--g:#D3D2D5;--burg:#C93756;--sec:#E35D71;--as:#707466;--pad:clamp(20px,5vw,72px);--ease:cubic-bezier(.2,.7,.1,1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--b);color:var(--k);font:400 17px/1.5 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.lock{overflow:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--sec);outline-offset:3px}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.mono{font:400 12px/1.4 "IBM Plex Mono",monospace;letter-spacing:.03em}
+.wide{font-family:Archivo;font-stretch:125%;font-variation-settings:"wdth" 125;font-weight:600;letter-spacing:-.035em;line-height:.95}
+.dark{background:var(--k);color:var(--b)}
+
+/* навигация */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;gap:20px;padding:18px var(--pad);color:#fff;mix-blend-mode:difference;pointer-events:none}
+.nav>*{pointer-events:auto}
+.nav b{font:600 17px Archivo;font-stretch:125%;font-variation-settings:"wdth" 125;letter-spacing:-.03em;text-decoration:none}
+.nav div{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none}
+.nav div::-webkit-scrollbar{display:none}
+.nav a{text-decoration:none;white-space:nowrap}
+.nav a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){.nav div a:nth-child(n+4){display:none}}
+
+/* hero */
+.hero{height:100svh;min-height:620px;display:flex;flex-direction:column;padding-top:64px;background:var(--k);color:var(--b);overflow:hidden;position:relative}
+.rail{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:0 3px}
+.rail .ph{overflow:hidden;min-height:0}
+@media(max-width:700px){.rail{grid-template-columns:repeat(3,1fr)}.rail .ph:nth-child(n+4){display:none}}
+.hero-mid{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:20px var(--pad) 0;position:relative;z-index:2}
+.hero-mid p{max-width:34ch;font-size:clamp(17px,1.7vw,22px);line-height:1.25}
+.mark{font-size:clamp(90px,21vw,420px);line-height:.72;padding:0 var(--pad) .02em;margin-top:-.06em;mix-blend-mode:difference;color:#fff;position:relative;z-index:3;pointer-events:none;white-space:nowrap}
+section{position:relative;padding:clamp(80px,12vw,180px) var(--pad)}
+h2{font-size:clamp(34px,6.2vw,92px);max-width:16ch;margin-bottom:clamp(24px,3vw,48px)}
+.lead{font-size:clamp(20px,2.4vw,32px);line-height:1.25;max-width:34ch;letter-spacing:-.01em}
+
+/* how: слова проявляются при скролле */
+#how{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,20vw,300px);gap:clamp(24px,5vw,80px);align-items:start}
+.fl{position:relative;align-self:stretch;min-height:60vh}
+.scrub{font:500 clamp(26px,4.4vw,64px)/1.08 Archivo;font-stretch:112%;font-variation-settings:"wdth" 112;letter-spacing:-.025em;max-width:24ch}
+.float{position:absolute;overflow:hidden;width:clamp(120px,15vw,230px);aspect-ratio:3/4}
+.float{left:0;width:100%}
+.float.a{top:0}
+.float.b{bottom:0;left:30%;width:70%}
+@media(max-width:760px){#how{grid-template-columns:1fr}.fl{display:none}}
+
+/* core: строки с картинкой за курсором */
+.rows{border-top:1px solid rgba(246,245,241,.25)}
+.row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 120px;gap:24px;align-items:center;padding:clamp(22px,3vw,40px) 0;border-bottom:1px solid rgba(246,245,241,.25);transition:opacity .3s}
+.rows:hover .row{opacity:.32}
+.rows .row:hover{opacity:1}
+.row h3{font-size:clamp(28px,5vw,76px)}
+.row p{max-width:36ch;font-size:18px;opacity:.85}
+.row .thumb{width:120px;aspect-ratio:3/4;overflow:hidden}
+@media(max-width:760px){.row{grid-template-columns:1fr;gap:12px}.rows:hover .row{opacity:1}}
+
+/* героиня */
+.he-list .hrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 120px;gap:24px;align-items:center;padding:clamp(22px,3vw,40px) 0;border-top:1px solid rgba(13,13,13,.2)}
+.he-list .hrow:last-child{border-bottom:1px solid rgba(13,13,13,.2)}
+.he-list h3{font-size:clamp(28px,4.4vw,64px)}
+.he-list p{max-width:34ch;font-size:19px}
+.he-list .thumb{width:120px;aspect-ratio:3/4;overflow:hidden}
+@media(max-width:760px){.he-list .hrow{grid-template-columns:1fr;gap:12px}}
+.he-list{margin-top:clamp(40px,6vw,90px)}
+.band{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:clamp(60px,9vw,140px)}
+.band .ph{aspect-ratio:3/4;overflow:hidden}
+.band .ph:nth-child(even){transform:translateY(24px)}
+@media(max-width:760px){.band{grid-template-columns:repeat(3,1fr)}.band .ph:nth-child(n+4){display:none}}
+
+/* кадр */
+.ft{margin-top:clamp(40px,6vw,90px);border-top:1px solid rgba(246,245,241,.25)}
+.fty{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,5vw,80px);align-items:start;padding:clamp(28px,4vw,56px) 0;border-bottom:1px solid rgba(246,245,241,.25)}
+.fty h3{font-size:clamp(28px,3.6vw,52px);margin-bottom:14px}
+.fty p{font-size:18px;max-width:34ch;opacity:.85}
+.fty .ims{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.fty .ph{aspect-ratio:3/4;overflow:hidden}
+@media(max-width:760px){.fty{grid-template-columns:1fr}}
+
+/* сетка */
+.demo{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(32px,6vw,100px);margin-top:clamp(32px,4vw,60px);align-items:start}
+@media(max-width:860px){.demo{grid-template-columns:1fr}}
+.ig{background:#fff;border:1px solid rgba(13,13,13,.14);padding:18px}
+.ig-h{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ig-av{width:54px;height:54px;border-radius:50%;background:var(--k);color:var(--b);display:grid;place-items:center;font:600 13px Archivo;font-stretch:125%;font-variation-settings:"wdth" 125;letter-spacing:-.04em}
+.ig-h b{display:block;font-weight:600;font-size:15px}
+.ig-h span{font-size:14px;opacity:.7}
+.g9{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.g9 .t{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--g)}
+.g9 .t img{transition:transform .6s var(--ease),opacity .3s}
+.g9 .t:hover img{transform:scale(1.06)}
+.g9 .t .mono{position:absolute;left:5px;top:5px;background:var(--k);color:var(--b);padding:1px 6px;opacity:0;transition:opacity .2s}
+.g9 .t:hover .mono,.cap{min-height:3.2em;font-size:15px;opacity:.8;max-width:44ch}
+.check{list-style:none;padding:0;max-width:56ch}
+.check li{padding:18px 0;border-top:1px solid rgba(13,13,13,.2);font-size:18px}
+.check li:last-child{border-bottom:1px solid rgba(13,13,13,.2)}
+
+/* кейсы */
+.cs{border-top:1px solid var(--k)}
+.cs-r{border-bottom:1px solid var(--k)}
+.cs-r>button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:clamp(18px,2.4vw,32px) 0;transition:background .3s,color .3s,padding .3s var(--ease)}
+.cs-r>button:hover,.cs-r.open>button{background:var(--k);color:var(--b);padding-left:18px;padding-right:18px}
+.cs-r h3{font-size:clamp(30px,5.6vw,84px)}
+.cs-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.cs-r.open .cs-b{grid-template-rows:1fr}
+.cs-b>div{overflow:hidden}
+.cs-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:clamp(20px,3vw,48px);padding:28px 18px 36px}
+.cs-g dt{color:var(--burg);margin-bottom:6px}
+.cs-g dd{margin:0;font-size:18px;max-width:30ch}
+
+/* правила */
+.rl{display:grid;grid-template-columns:1fr 1fr;margin-top:20px}
+.rl>div{padding:clamp(28px,4vw,64px)}
+.rl .do{background:var(--k);color:var(--b)}
+.rl .no{background:var(--burg);color:var(--b)}
+.rl h3{font-size:clamp(34px,4.6vw,68px);margin-bottom:24px}
+.rl li{list-style:none;padding:14px 0;border-top:1px solid rgba(246,245,241,.3);font-size:19px;max-width:34ch}
+.rl ul{padding:0}
+@media(max-width:760px){.rl{grid-template-columns:1fr}}
+.pal{display:flex;height:clamp(180px,26vw,320px);margin-top:20px}
+.pal div{flex:1;padding:12px;display:flex;align-items:flex-end;transition:flex .6s var(--ease);overflow:hidden;white-space:nowrap}
+.pal div:hover{flex:3.4}
+
+
+/* язык */
+.lang{font:400 12px "IBM Plex Mono",monospace;letter-spacing:.03em;color:#fff;border:1px solid rgba(255,255,255,.7);padding:3px 9px;white-space:nowrap;align-self:flex-start;margin-left:auto;text-align:center}
+.nav .lang{margin-left:0}
+@media(hover:none){.g9 .t .mono{opacity:1}}
+/* телефон */
+@media(max-width:760px){
+  body{font-size:18px}
+  section{padding:64px var(--pad)}
+  .nav{padding:14px var(--pad)}
+  .nav div{gap:14px}
+  .rail{grid-template-columns:repeat(2,1fr)}
+  .rail .ph:nth-child(n+3){display:none}
+  .hero-mid p{font-size:19px}
+  .mark{font-size:30vw}
+  h2{font-size:clamp(34px,10.5vw,52px)}
+  .row,.he-list .hrow{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+  .row h3,.he-list h3{font-size:clamp(28px,8.4vw,40px)}
+  .row .thumb,.he-list .thumb{width:100%;aspect-ratio:4/5;margin-top:6px}
+  .he-list .thumb:empty{display:none}
+  .fty .ims{grid-template-columns:1fr 1fr}
+  .fty .ims .ph:first-child{grid-column:1/-1;aspect-ratio:4/5}
+  .fty h3{font-size:clamp(28px,8.4vw,40px)}
+  .band{grid-template-columns:1fr 1fr}
+  .band .ph:nth-child(n+4){display:block}
+  .band .ph:nth-child(even){transform:none}
+  .ig{padding:10px}
+  .check li{font-size:18px}
+  .cs-r h3{font-size:clamp(28px,8.6vw,44px)}
+  .cs-r>button{flex-direction:column;gap:6px;align-items:flex-start}
+  .cs-g{padding:20px 0 28px}
+  .rl>div{padding:28px 22px}
+  .pal{display:grid;grid-template-columns:1fr 1fr;height:auto}
+  .pal div{min-height:84px}
+  .pal div:hover{flex:1}
+}
+
+/* финал */
+footer{padding:20px var(--pad);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;background:var(--k);color:var(--b);border-top:1px solid rgba(246,245,241,.2)}
+
+</style>
+</head>
+<body>
+
+<nav class="nav mono"><b>soave</b><div><a href="#how" data-i="n_how"></a><a href="#core" data-i="n_core"></a><a href="#heroine" data-i="n_he"></a><a href="#frame" data-i="n_frame"></a><a href="#grid" data-i="n_grid"></a><a href="#cases" data-i="n_cases"></a><a href="#rules" data-i="n_rules"></a></div><button class="lang" id="lang" type="button" aria-label="Language">EN</button></nav>
+
+<header class="hero" id="top">
+  <div class="rail" id="rail"></div>
+  <div class="hero-mid"><p id="hero-line"></p><span class="mono" data-i="tag"></span></div>
+  <h1 class="mark wide">soave</h1>
+</header>
+<section id="how">
+  <p class="scrub" id="scrub"></p>
+  <div class="fl"><div class="float a" id="fa"></div><div class="float b" id="fb"></div></div>
+</section>
+
+<section id="core" class="dark">
+  <h2 class="wide" data-i="h_core"></h2>
+  <p class="lead" id="core-lead"></p>
+  <div class="rows" id="rows" style="margin-top:clamp(40px,6vw,90px)"></div>
+</section>
+
+<section id="heroine">
+  <h2 class="wide" data-i="h_he"></h2>
+  <p class="lead" id="heroine-lead"></p>
+  <div class="he-list" id="helist"></div>
+  <div class="band" id="band"></div>
+</section>
+
+<section id="frame" class="dark">
+  <h2 class="wide" data-i="h_frame"></h2>
+  <p class="lead" id="frame-lead"></p>
+  <div class="ft" id="track"></div>
+</section>
+
+<section id="grid">
+  <h2 class="wide" data-i="h_grid"></h2>
+  <p class="lead" id="grid-lead"></p>
+  <div class="demo">
+    <div>
+      <div class="ig"><div class="ig-h"><div class="ig-av">soave</div><div><b>soave.wear</b><span>Softness | Strength</span></div></div><div class="g9" id="g9"></div></div>
+            <p class="cap" id="cap"></p>
+    </div>
+    <ol class="check" id="grid-rules"></ol>
+  </div>
+</section>
+
+<section id="cases">
+  <h2 class="wide" data-i="h_cases"></h2>
+  <p class="lead" id="cases-lead"></p>
+  <div class="cs" id="cs" style="margin-top:clamp(40px,6vw,90px)"></div>
+</section>
+
+<section id="rules" class="dark">
+  <h2 class="wide" data-i="h_rules"></h2>
+  <div class="rl"><div class="do"><h3 class="wide" data-i="do"></h3><ul id="dos"></ul></div><div class="no"><h3 class="wide" data-i="stop"></h3><ul id="stops"></ul></div></div>
+  <div class="pal mono" id="pal"></div>
+</section>
+
+<footer class="mono"><span data-i="foot"></span><span id="upd"></span></footer>
+
+<!--
+КАК МЕНЯТЬ
+Весь текст лежит в объекте DATA ниже. Правишь строки, сохраняешь, коммитишь.
+Картинки лежат в папке ref. Чтобы заменить кадр, положи файл с тем же именем.
+Номер в полях p и demo это номер файла: 9 означает ref/09.jpg.
+-->
+<script>
+const DATA = {
+  updated: "6 декабря 2026",
+  heroLine: "Softness | Strength. Мы ведём Instagram бренда женской спортивной одежды так, чтобы он выглядел как профиль живой девушки, а не как каталог.",
+  heroPics: [9, 7, 6, 0, 5, 32, 13, 8, 33, 4],
+  ticker: "Softness | Strength",
+
+  how: {
+    lead: "Эта страница объясняет, как мы делаем контент для Instagram Soave.",
+    text: "Она нужна съёмочной группе, монтажёру и подрядчикам на тендере, чтобы все понимали один и тот же формат. Здесь описано, кого мы показываем, какие кадры берём, как собираем ленту и что делать нельзя. Референсы показывают свет и настроение, поэтому снимать нужно своё в том же ощущении, а не повторять эти кадры."
+  },
+
+  core: {
+    lead: "Мы продаём одежду через ощущение жизни, в которой её хочется носить, поэтому в ленте сначала идёт настроение, а вещь появляется внутри него.",
+    items: [
+      {p: 9, t: "Сначала настроение, потом вещь", d: "В ленте мы показываем сцену из жизни, например поездку с друзьями или тренировку, а одежда появляется на людях внутри этой сцены."},
+      {p: 13, t: "Модели выглядят как компания друзей", d: "Мы работаем с разными моделями и снимаем их так, чтобы по кадрам было видно, что им хорошо вместе. Зритель должен почувствовать себя частью этой компании, как будто он тоже подруга героини и разделяет её вкус."},
+      {p: 6, t: "Спокойная подача", d: "Кадр чистый и без суеты: в нём много свободного места, естественный свет и неспешный монтаж. Одежда выглядит дорого благодаря этому, а не благодаря громким слоганам."},
+      {p: 5, t: "Спорт как часть обычного дня", d: "Девушка тренируется, гуляет и едет к морю, и всё это выглядит как один день. Мы не снимаем спорт как соревнование или тяжёлую работу над собой."},
+      {p: 36, t: "Тактильный horny vibe, но не пошлый", d: "Мы сознательно играем с чувственностью. Показываем кожу близко, а ткань и мелкие детали крупно, например каплю пота, руку на поясе или ткань, которая натянулась на теле. Такие кадры цепляют на уровне инстинкта: зрителю хочется рассмотреть картинку и почти почувствовать прикосновение. Это лёгкий намёк через текстуру и свет. Откровенных поз и пошлого взгляда в этом нет."},
+      {p: 8, t: "Короткие подписи", d: "Подпись мы пишем на английском в одну короткую строку, без хайпа и без длинных списков хэштегов. Слоган у бренда один: Softness | Strength."}
+    ]
+  },
+
+  heroine: {
+    lead: "Героиня бренда это девушка от 22 до 32 лет, которая занимается спортом, путешествует и проводит время с людьми, которые ей нравятся. В ленте её роль играют разные люди, и вместе они создают ощущение небольшого сообщества, и зритель чувствует себя подругой героини, потому что разделяет её вкус и ритм жизни.",
+    items: [
+      {p: 4, t: "Тело", d: "Спортивное и подтянутое, без упора на сильно накачанные мышцы. Тренировки для неё привычка, а не наказание."},
+      {p: 8, t: "Стиль", d: "Она сама выбирает, что надеть, и не гонится за трендами. Одну и ту же вещь она носит и в зале, и на прогулке по городу."},
+      {p: 13, t: "Люди", d: "Рядом с ней друзья и другие девушки, а бренд делает совместные проекты с женскими сообществами."},
+      {p: 32, t: "Путь", d: "Она добивается всего сама и не рассказывает об этом громко."},
+      {p: null, t: "Кого мы не показываем", d: "Мы не снимаем кадры, сделанные для чужого взгляда, и не делаем пошлую подачу тела. Мы также не показываем изнурительный спорт, не повторяем трендовые мемы и не ставим драматичные сцены."}
+    ],
+    strip: [9, 13, 8, 4, 6, 32]
+  },
+
+  frame: {
+    lead: "Каждая плитка ленты относится к одному из типов кадра, и у каждого типа своя задача. Людей в ленте примерно половина, а остальные кадры показывают вещь, ткань на коже, движение, место или цвет.",
+    types: [
+      {t: "Человек в моменте", d: "Героиня делает что-то обычное: пьёт воду, смеётся, поправляет волосы. Позы получаются случайными, свет естественный, а кожа без сильной ретуши.", p: [9, 32, 8]},
+      {t: "Вещь и силуэт", d: "В кадре лежит или висит сама одежда, например спортивный топ на стуле или легинсы на песке. Этот тип показывает продукт так, чтобы его было удобно рассмотреть.", p: [0, 7, 4]},
+      {t: "Кожа и ткань", d: "В этих кадрах важно передать текстуру ткани и ощущение, которое она даёт на теле: мягкая, прохладная, гладкая или тянущаяся. Мы снимаем крупно, чтобы было видно, как материал лежит на коже, например у ключицы, на талии или на поясе. Здесь работает лёгкая чувственность, которая цепляет на уровне инстинкта, и поза для неё не нужна.", p: [35, 36, 37]},
+      {t: "Спорт без драмы", d: "Героиня тренируется или отдыхает после тренировки на фоне города или пляжа. Мы не используем неоновый свет и героические позы.", p: [5, 29, 30]},
+      {t: "Ткань на просвет", d: "Ткань снимается на свету, чтобы была видна её плотность и мягкость, а сквозь неё просвечивала рука или тень. Зритель должен почувствовать, насколько материал лёгкий и тонкий.", p: [41, 42, 44]},
+      {t: "Движение", d: "Динамичные кадры с энергией, например пыль из-под кроссовка или рука в воздухе. Они показывают, что одежда рассчитана на настоящее движение.", p: [45, 46, 5]},
+      {t: "Деталь вещи", d: "Крупно показан элемент одежды: шнурок на поясе, карман для телефона, фактура сетки. Этот тип объясняет, чем вещь удобна.", p: [39, 40, 43]},
+      {t: "Друзья", d: "Несколько девушек вместе смеются или проводят время. Этот тип показывает, что вокруг бренда собирается компания.", p: [13, 15, 10]},
+      {t: "Место и цвет", d: "Кадр без людей: небо, море, дорога, яркий предмет. Такие кадры задают общее настроение и палитру ленты. Их должно быть не больше двух из девяти плиток, чтобы лента оставалась про одежду.", p: [28, 24, 20]}
+    ]
+  },
+
+  grid: {
+    lead: "В профиле Instagram последние девять публикаций читаются как одна картинка, поэтому мы проверяем, как плитки выглядят рядом, а не только по отдельности. Instagram обрезает каждую плитку до пропорции 3 на 4, поэтому всё важное мы держим в центре кадра.",
+    demo: [9, 35, 5, 28, 13, 8, 0, 24, 45],
+    demoTypes: ["момент", "кожа и ткань", "спорт", "цвет", "друзья", "момент", "силуэт", "место", "движение"],
+    rules: [
+      "Мы публикуем три раза в неделю, и Reels чередуются с каруселями.",
+      "Соседние плитки отличаются по крупности плана, цвету, типу кадра и вещи в кадре. Рядом не стоят два кадра с одинаковыми пропорциями, одной и той же позой или одним и тем же предметом одежды, например двумя спортивными топами одного кроя.",
+      "В любых девяти плитках должно быть разнообразие: общие и крупные планы, люди и вещи, светлые и тёмные кадры, спокойные и динамичные.",
+      "После общего плана мы ставим крупный, а после кадра с человеком ставим вещь или кадр с местом.",
+      "Обложку для Reels мы берём из живого кадра, без графики и градиентов.",
+      "Кадры загружаются размером 1080 на 1350 пикселей, и центральная часть шириной 1013 пикселей остаётся целой после обрезки.",
+      "Лицом в камеру стоят не больше двух человек из девяти плиток.",
+      "Кадры с телом снимаем крупно и без позы, чтобы зритель рассматривал фактуру и свет, а не позу.",
+      "Подписи короткие, на английском, без длинной цепочки хэштегов."
+    ]
+  },
+
+  cases: {
+    lead: "Мы изучили бренды со схожим настроением и выбрали у каждого то, что подходит Soave.",
+    items: [
+      {n: "Scuffers", tag: "Испания, уличная одежда", learn: "Ведёт аккаунт как компания друзей, и юмор для него важнее слоганов.", take: "Съёмки со своей компанией и живые события.", skip: "Громкий уличный стиль с яркой подачей."},
+      {n: "Sporty & Rich", tag: "США, образ бренда", learn: "Сначала создаёт настроение и мир вокруг бренда, а вещь показывает потом.", take: "Подбор референсов по свету, местам и деталям.", skip: "Образ старых денег и дорогих клубов."},
+      {n: "Alo Yoga", tag: "США, премиальная спортивная одежда", learn: "Снимает спокойные Reels с большим количеством свободного места и занятиями для сообщества.", take: "Спокойный кадр и круг людей, которые рекомендуют бренд.", skip: "Глянцевые студийные съёмки."},
+      {n: "Vuori", tag: "США", learn: "Показывает обычных людей в естественной обстановке.", take: "Естественный свет и простые места.", skip: "Слишком спокойный образ жизни без характера."},
+      {n: "Oner Active", tag: "Великобритания", learn: "Строит женское сообщество вокруг бренда.", take: "Идею клуба для своих.", skip: "Акцент на результатах тренировок."},
+      {n: "Adanola", tag: "Великобритания", learn: "Работает с небольшими блогерами и показывает занятия для узкой аудитории.", take: "Живые занятия и людей из сообщества.", skip: "Стремление к максимальному охвату любой ценой."}
+    ]
+  },
+
+  dos: [
+    "Снимаем при естественном свете, с чистыми белыми цветами и настоящей кожей",
+    "В кадре один главный герой и свободное место вокруг",
+    "Логотип ставим только чёрным или белым, мелким, в углу",
+    "Подписи пишем короткие и на английском, без хайпа",
+    "Берём оригинальный звук из места съёмки",
+    "Чередуем типы кадра и перед публикацией проверяем ленту целиком"
+  ],
+  stops: [
+    "Мы не используем контент, созданный нейросетью",
+    "Мы не снимаем пошлые и откровенные кадры, потому что чувственность в ленте строится на мелких деталях и тактильности, а не на позах",
+    "Мы не делаем глянцевые студийные съёмки",
+    "Мы не добавляем градиенты и плашки в ленту, потому что градиенты из брендбука нужны только для упаковки и сайта",
+    "Мы не размещаем баннеры со скидками и не используем слова про хайп",
+    "Мы не берём чужие трендовые треки и мемы"
+  ],
+  palette: [["#0D0D0D","Flat Black"],["#F6F5F1","Bone White"],["#D3D2D5","Light Gray"],["#C93756","Light Burgundy"],["#E35D71","Secret"],["#F9B1A7","Blakely"],["#707466","Asphalt"],["#3E3F3D","Dark Grey"]]
+};
+
+
+const EN = {
+  updated: "December 6, 2026",
+  heroLine: "Softness | Strength. We run the Instagram of a women's activewear brand so that it looks like the profile of a real girl, not a catalog.",
+  how: {
+    lead: "This page explains how we make content for the Soave Instagram.",
+    text: "It is for the film crew, the editor and the contractors in a tender, so that everyone works with the same format. It describes who we show, which frames we take, how we build the feed and what we never do. The references show light and mood, so shoot your own frames with the same feeling and do not copy these ones."
+  },
+  core: {
+    lead: "We sell clothes through the feeling of the life you want to wear them in, so the mood comes first in the feed and the product appears inside it.",
+    items: [
+      {t: "Mood first, product second", d: "We show a scene from life, for example a trip with friends or a workout, and the clothes appear on the people inside that scene."},
+      {t: "The models look like a group of friends", d: "We work with different models and shoot them so that the frames show they enjoy being together. The viewer should feel like part of this group, as if she is also a friend of the heroine and shares her taste."},
+      {t: "A calm presentation", d: "The frame is clean and unhurried: lots of free space, natural light and slow editing. The clothes look expensive because of this, not because of loud slogans."},
+      {t: "Sport as a part of an ordinary day", d: "The girl works out, walks around and drives to the sea, and it all looks like one day. We do not shoot sport as a competition or as hard work on yourself."},
+      {t: "A tactile horny vibe, but never vulgar", d: "We deliberately play with sensuality. We show skin up close and fabric and small details in large scale, for example a drop of sweat, a hand on a waistband or fabric stretched over the body. These frames work on instinct: the viewer wants to look closer and almost feel the touch. It is a light hint made of texture and light. There are no explicit poses and no vulgar gaze."},
+      {t: "Short captions", d: "We write the caption in English in one short line, with no hype and no long lists of hashtags. The brand has one slogan: Softness | Strength."}
+    ]
+  },
+  heroine: {
+    lead: "The heroine of the brand is a woman from 22 to 32 who does sport, travels and spends time with people she likes. In the feed her role is played by different people, and together they create the feeling of a small community, and the viewer feels like a friend of the heroine because she shares her taste and rhythm of life.",
+    items: [
+      {t: "Body", d: "Athletic and toned, without a focus on very big muscles. For her, training is a habit, not a punishment."},
+      {t: "Style", d: "She picks what to wear herself and does not chase trends. She wears the same piece to the gym and for a walk around the city."},
+      {t: "People", d: "She is surrounded by friends and other girls, and the brand does joint projects with women's communities."},
+      {t: "Path", d: "She gets everywhere on her own and does not talk about it loudly."},
+      {t: "Who we do not show", d: "We do not shoot frames made for someone else's gaze and we do not do a vulgar presentation of the body. We also do not show exhausting sport, copy trending memes or stage dramatic scenes."}
+    ]
+  },
+  frame: {
+    lead: "Every tile of the feed belongs to one frame type, and each type has its own job. About half of the feed shows people, and the other frames show the product, fabric on skin, movement, a place or a color.",
+    types: [
+      {t: "A person in a moment", d: "The heroine does something ordinary: drinks water, laughs, fixes her hair. The poses come out random, the light is natural and the skin is barely retouched."},
+      {t: "Product and silhouette", d: "The clothes themselves lie or hang in the frame, for example a sports top on a chair or leggings on the sand. This type shows the product so that it is easy to look at."},
+      {t: "Skin and fabric", d: "In these frames it is important to convey the texture of the fabric and the feeling it gives on the body: soft, cool, smooth or stretchy. We shoot large scale so you can see how the material lies on the skin, for example at the collarbone, the waist or the waistband. Light sensuality works here, the kind that catches you on instinct, and it needs no pose."},
+      {t: "Sport without drama", d: "The heroine works out or rests after a workout against a city or a beach. We do not use neon light or heroic poses."},
+      {t: "Fabric against the light", d: "The fabric is shot in the light so that its density and softness are visible, with a hand or a shadow showing through it. The viewer should feel how light and thin the material is."},
+      {t: "Movement", d: "Dynamic frames with energy, for example dust from under a sneaker or a hand in the air. They show that the clothes are made for real movement."},
+      {t: "Product detail", d: "One element of the clothes in large scale: a drawstring on the waist, a phone pocket, the texture of a mesh. This type explains what makes the piece convenient."},
+      {t: "Friends", d: "Several girls laughing or spending time together. This type shows that a group is gathering around the brand."},
+      {t: "Place and color", d: "A frame without people: sky, sea, road, a bright object. These frames set the general mood and the palette of the feed. There should be no more than two of them in nine tiles, so the feed stays about the clothes."}
+    ]
+  },
+  grid: {
+    lead: "In an Instagram profile the last nine posts read as one picture, so we check how the tiles look next to each other, not only one by one. Instagram crops every tile to a 3 by 4 ratio, so we keep everything important in the center of the frame.",
+    demoTypes: ["moment", "skin and fabric", "sport", "color", "friends", "moment", "silhouette", "place", "movement"],
+    rules: [
+      "We post three times a week, and Reels alternate with carousels.",
+      "Neighboring tiles differ in shot scale, color, frame type and the item in the frame. Two frames with the same proportions, the same pose or the same piece of clothing never stand next to each other, for example two sports tops with the same cut.",
+      "Any nine tiles must show variety: wide and close shots, people and products, light and dark frames, calm and dynamic ones.",
+      "After a wide shot we put a close one, and after a frame with a person we put a product or a place.",
+      "We take the Reels cover from a live frame, with no graphics and no gradients.",
+      "Frames are uploaded at 1080 by 1350 pixels, and the central part 1013 pixels wide stays whole after cropping.",
+      "No more than two of the nine tiles have a person looking into the camera.",
+      "We shoot the body large scale and without a pose, so that the viewer looks at texture and light, not at the pose.",
+      "Captions are short, in English, with no long chain of hashtags."
+    ]
+  },
+  cases: {
+    lead: "We studied brands with a similar mood and took from each one what suits Soave.",
+    items: [
+      {tag: "Spain, streetwear", learn: "Runs the account like a group of friends, and humor matters more to it than slogans.", take: "Shoots with its own people and live events.", skip: "Loud street style with a bright presentation."},
+      {tag: "USA, brand image", learn: "Creates a mood and a world around the brand first and shows the product later.", take: "Choosing references by light, places and details.", skip: "The old money image and expensive clubs."},
+      {tag: "USA, premium activewear", learn: "Shoots calm Reels with lots of free space and classes for the community.", take: "A calm frame and a circle of people who recommend the brand.", skip: "Glossy studio shoots."},
+      {tag: "USA", learn: "Shows ordinary people in a natural setting.", take: "Natural light and simple places.", skip: "A life too calm, with no character."},
+      {tag: "United Kingdom", learn: "Builds a women's community around the brand.", take: "The idea of a club for its own people.", skip: "The focus on workout results."},
+      {tag: "United Kingdom", learn: "Works with small bloggers and shows classes for a narrow audience.", take: "Live classes and people from the community.", skip: "Chasing maximum reach at any cost."}
+    ]
+  },
+  dos: [
+    "We shoot in natural light, with clean whites and real skin",
+    "One main character in the frame and free space around her",
+    "The logo is only black or white, small, in a corner",
+    "Captions are short, in English, with no hype",
+    "We use the original sound from the place of the shoot",
+    "We alternate frame types and check the whole feed before posting"
+  ],
+  stops: [
+    "We do not use content made by a neural network",
+    "We do not shoot vulgar or explicit frames, because sensuality in the feed is built on small details and touch, not on poses",
+    "We do not do glossy studio shoots",
+    "We do not add gradients and plates to the feed, because the brandbook gradients are only for packaging and the website",
+    "We do not post discount banners and do not use hype words",
+    "We do not take other people's trending tracks and memes"
+  ]
+};
+const UI = {
+  ru: {n_how:"Как читать",n_core:"Основа",n_he:"Героиня",n_frame:"Кадр",n_grid:"Сетка",n_cases:"Кейсы",n_rules:"Правила",
+    tag:"Инструкция для команды",h_core:"Что мы показываем в первую очередь",h_he:"Кто такая девушка Soave",h_frame:"Как выглядит наш кадр",h_grid:"Как собирается сетка",h_cases:"Бренды, у которых мы учимся",h_rules:"Правила для всех, кто делает контент",
+    do:"Делаем",stop:"Стоп",foot:"soave. формат контента",upd:"Обновлено ",cap:"Рядом стоят кадры разной крупности, цвета и содержания. Подпись на плитке называет тип кадра.",
+    learn:"Учимся",take:"Берём",skip:"Не берём",alt:"Референс",altc:"Плитка сетки",btn:"EN",title:"soave. формат контента",
+    desc:"Как мы ведём Instagram Soave: кто героиня, как выглядит кадр, как собирается сетка, что нельзя."},
+  en: {n_how:"How to read",n_core:"Core",n_he:"Heroine",n_frame:"Frame",n_grid:"Grid",n_cases:"Brands",n_rules:"Rules",
+    tag:"Guide for the team",h_core:"What we show first",h_he:"Who the Soave girl is",h_frame:"What our frame looks like",h_grid:"How the grid is built",h_cases:"Brands we learn from",h_rules:"Rules for everyone who makes content",
+    do:"We do",stop:"Stop",foot:"soave. content format",upd:"Updated ",cap:"The frames next to each other differ in scale, color and content. The label on a tile names the frame type.",
+    learn:"Learn",take:"Take",skip:"Skip",alt:"Reference",altc:"Grid tile",btn:"RU",title:"soave. content format",
+    desc:"How we run the Soave Instagram: who the heroine is, what a frame looks like, how the grid is built and what is off limits."}
+};
+const names = ["Scuffers","Sporty & Rich","Alo Yoga","Vuori","Oner Active","Adanola"];
+const mrg = (a, b) => a.map((x, i) => Object.assign({}, x, (b || [])[i] || {}));
+function pick(lang) {
+  if (lang === "ru") return DATA;
+  const d = Object.assign({}, DATA, {updated: EN.updated, heroLine: EN.heroLine, how: EN.how, dos: EN.dos, stops: EN.stops});
+  d.core = {lead: EN.core.lead, items: mrg(DATA.core.items, EN.core.items)};
+  d.heroine = {lead: EN.heroine.lead, items: mrg(DATA.heroine.items, EN.heroine.items), strip: DATA.heroine.strip};
+  d.frame = {lead: EN.frame.lead, types: mrg(DATA.frame.types, EN.frame.types)};
+  d.grid = Object.assign({}, DATA.grid, {lead: EN.grid.lead, rules: EN.grid.rules, demoTypes: EN.grid.demoTypes});
+  d.cases = {lead: EN.cases.lead, items: mrg(DATA.cases.items, EN.cases.items)};
+  return d;
+}
+
+const $ = s => document.querySelector(s);
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const src = n => `ref/${String(n).padStart(2,"0")}.jpg`;
+let U = UI.ru;
+const pic = (n, alt) => `<img src="${src(n)}" alt="${esc(alt||U.alt)}" loading="lazy" width="600" height="800">`;
+const ph = (n, alt) => el("div", "ph", pic(n, alt));
+const clear = s => { $(s).innerHTML = ""; };
+
+function render(lang) {
+  const D = pick(lang); U = UI[lang];
+  document.documentElement.lang = lang; document.title = U.title;
+  document.querySelector('meta[name=description]').content = U.desc;
+  document.querySelectorAll("[data-i]").forEach(e => { e.textContent = U[e.dataset.i]; });
+  $("#lang").textContent = U.btn;
+  ["#rail","#fa","#fb","#rows","#helist","#band","#track","#grid-rules","#g9","#cs","#dos","#stops","#pal"].forEach(clear);
+
+  $("#hero-line").textContent = D.heroLine;
+  D.heroPics.slice(0, 6).forEach(n => $("#rail").append(ph(n)));
+  $("#scrub").textContent = D.how.lead + " " + D.how.text;
+  $("#fa").innerHTML = pic(D.heroPics[0]); $("#fb").innerHTML = pic(D.heroPics[2]);
+
+  $("#core-lead").textContent = D.core.lead;
+  D.core.items.forEach(i => $("#rows").append(el("div", "row", `<h3 class="wide">${esc(i.t)}</h3><p>${esc(i.d)}</p><div class="thumb">${pic(i.p, i.t)}</div>`)));
+  $("#heroine-lead").textContent = D.heroine.lead;
+  D.heroine.items.forEach(i => $("#helist").append(el("div", "hrow", `<h3 class="wide">${esc(i.t)}</h3><p>${esc(i.d)}</p><div class="thumb">${i.p == null ? "" : pic(i.p, i.t)}</div>`)));
+  D.heroine.strip.forEach(n => $("#band").append(ph(n)));
+
+  $("#frame-lead").textContent = D.frame.lead;
+  D.frame.types.forEach(t => { const p = el("div", "fty", `<div><h3 class="wide">${esc(t.t)}</h3><p>${esc(t.d)}</p></div><div class="ims"></div>`); t.p.forEach(n => p.querySelector(".ims").append(ph(n, t.t))); $("#track").append(p); });
+
+  $("#grid-lead").textContent = D.grid.lead;
+  D.grid.rules.forEach(r => $("#grid-rules").append(el("li", "", esc(r))));
+  D.grid.demo.forEach((n, i) => $("#g9").append(el("div", "t", pic(n, U.altc) + `<span class="mono">${esc(D.grid.demoTypes[i])}</span>`)));
+  $("#cap").textContent = U.cap;
+
+  $("#cases-lead").textContent = D.cases.lead;
+  D.cases.items.forEach((b, k) => {
+    const r = el("article", "cs-r" + (k === 0 ? " open" : ""), `<button aria-expanded="${k === 0}"><h3 class="wide">${esc(b.n || names[k])}</h3><span class="mono">${esc(b.tag)}</span></button><div class="cs-b"><div><dl class="cs-g"><div><dt class="mono">${U.learn}</dt><dd>${esc(b.learn)}</dd></div><div><dt class="mono">${U.take}</dt><dd>${esc(b.take)}</dd></div><div><dt class="mono">${U.skip}</dt><dd>${esc(b.skip)}</dd></div></dl></div></div>`);
+    r.querySelector("button").addEventListener("click", e => { const o = r.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", o); });
+    $("#cs").append(r);
+  });
+  D.dos.forEach(t => $("#dos").append(el("li", "", esc(t))));
+  D.stops.forEach(t => $("#stops").append(el("li", "", esc(t))));
+  D.palette.forEach(([h, n]) => { const light = ["#F6F5F1","#D3D2D5","#F9B1A7"].includes(h); const d = el("div", "", `${n} ${h}`); d.style.background = h; d.style.color = light ? "#0D0D0D" : "#F6F5F1"; $("#pal").append(d); });
+  $("#upd").textContent = U.upd + D.updated;
+}
+
+let lang = "ru";
+try { lang = localStorage.getItem("soave-lang") || ((navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en"); } catch (e) { lang = (navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en"; }
+render(lang);
+$("#lang").addEventListener("click", () => { lang = lang === "ru" ? "en" : "ru"; try { localStorage.setItem("soave-lang", lang); } catch (e) {} render(lang); });
+
+</script>
+</body>
+</html>

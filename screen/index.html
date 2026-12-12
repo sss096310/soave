@@ -27,7 +27,7 @@ video{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;backgr
 var v=document.getElementById('v'),g=document.getElementById('g'),timer;
 
 /* video: download once, then loop from memory. Nothing restarts it */
-var SRC='loop6.mp4',last=-1,stuck=0,ready=false,l=document.getElementById('l'),still=document.getElementById('s');
+var SRC='loop5.mp4',last=-1,stuck=0,ready=false,l=document.getElementById('l'),still=document.getElementById('s');
 function play(){var r=v.play();if(r&&r.catch)r.catch(function(){});}
 function restart(){try{v.currentTime=0;}catch(e){}play();}
 function start(src){if(ready)return;ready=true;l.style.display='none';v.src=src;v.muted=true;play();}
@@ -55,7 +55,7 @@ if(/debug/.test(location.search)){dbg=document.createElement('div');dbg.style.cs
 
 /* gallery: endless in both directions */
 var N=42,cur=0,dx=0,x0=null,imgs=[],lastTouch=0;
-for(var i=1;i<=N;i++){var m=new Image();m.dataset.src='g2/'+(i<10?'0':'')+i+'.jpg';m.style.display='none';m.draggable=false;g.appendChild(m);imgs.push(m);}
+for(var i=1;i<=N;i++){var m=new Image();m.dataset.src='g/'+(i<10?'0':'')+i+'.jpg';m.style.display='none';m.draggable=false;g.appendChild(m);imgs.push(m);}
 function place(anim){
   var w=window.innerWidth;
   imgs.forEach(function(m,i){

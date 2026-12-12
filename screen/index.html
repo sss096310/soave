@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>soave</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&display=swap">
 <style>
 html,body{margin:0;height:100%;background:#0D0D0D;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 video{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;background:#0D0D0D}
@@ -12,10 +13,12 @@ video{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;backgr
 #g::-webkit-scrollbar{display:none}
 #g.on{display:flex}
 #g img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:start;-webkit-user-drag:none}
+#h{position:fixed;left:0;right:0;bottom:0;padding:12vh 4vw 5vh;text-align:center;color:#fff;pointer-events:none;background:linear-gradient(rgba(13,13,13,0),rgba(13,13,13,.6));font-family:'IBM Plex Mono',monospace;font-size:2.9vw;font-size:min(2.9vw,2vh);line-height:1.6;letter-spacing:.15em;white-space:nowrap}
 </style>
 </head>
 <body>
 <video id="v" src="loop3.mp4" muted autoplay loop playsinline preload="auto"></video>
+<div id="h">TAP ANYWHERE TO SEE THE NEW COLLECTION</div>
 <div id="g"></div>
 <script>
 var v=document.getElementById('v'),g=document.getElementById('g'),t;

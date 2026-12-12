@@ -12,11 +12,11 @@ video{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;backgr
 </style>
 </head>
 <body>
-<video id="v" src="v.mp4" muted autoplay playsinline preload="auto"></video>
+<video id="v" src="h.mp4" muted autoplay playsinline preload="auto"></video>
 <div id="p" hidden>TAP TO PLAY</div>
 <script>
 var v=document.getElementById('v'),p=document.getElementById('p');
-var list=['v.mp4','g1.mp4','v.mp4','g2.mp4','v.mp4','g3.mp4'],i=0;
+var list=['h.mp4','s1.mp4','h.mp4','s2.mp4','h.mp4','s3.mp4'],i=0;
 v.muted=true;
 function go(){var r=v.play();if(r&&r.catch)r.catch(function(){p.hidden=false});}
 v.onplaying=function(){p.hidden=true};

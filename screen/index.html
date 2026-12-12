@@ -10,6 +10,7 @@
 html,body{margin:0;height:100%;background:#0D0D0D;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 video{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;background:#0D0D0D}
 #s{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;display:none;pointer-events:none}
+#l{position:fixed;left:0;right:0;top:50%;text-align:center;color:#fff;font:14px monospace;letter-spacing:.2em;text-shadow:0 0 8px #000;pointer-events:none}
 #h{position:fixed;left:0;right:0;bottom:0;padding:12vh 4vw 5vh;text-align:center;color:#fff;pointer-events:none;background:linear-gradient(rgba(13,13,13,0),rgba(13,13,13,.6));font-family:'IBM Plex Mono',monospace;font-size:2.9vw;font-size:min(2.9vw,2vh);line-height:1.6;letter-spacing:.15em;white-space:nowrap}
 #g{position:fixed;top:0;left:0;width:100%;height:100%;display:none;overflow:hidden;background:#fff;touch-action:none}
 #g.on{display:block}
@@ -17,64 +18,53 @@ video{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;backgr
 </style>
 </head>
 <body>
-<video id="v" src="loop5.mp4" muted autoplay loop playsinline preload="auto"></video>
+<video id="v" muted autoplay loop playsinline preload="auto"></video>
 <img id="s" src="still.jpg" alt="">
+<div id="l">LOADING</div>
 <div id="h">TAP ANYWHERE TO SEE THE NEW COLLECTION</div>
 <div id="g"></div>
 <script>
 var v=document.getElementById('v'),g=document.getElementById('g'),timer;
 
-/* video: stream at once, fetch the whole file in the background, then loop from memory */
-var SRC='loop5.mp4',mem=null,last=-1,stuck=0;
+/* video: download once, then loop from memory. Nothing restarts it */
+var SRC='loop6.mp4',last=-1,stuck=0,ready=false,l=document.getElementById('l'),still=document.getElementById('s');
 function play(){var r=v.play();if(r&&r.catch)r.catch(function(){});}
-function source(at){
-  v.src=mem||SRC;v.muted=true;
-  if(at)v.addEventListener('loadedmetadata',function f(){v.removeEventListener('loadedmetadata',f);v.currentTime=at;play();});
-  play();
-}
-function restart(){
-  stuck=0;
-  if(mem&&v.getAttribute('src')!==mem){source(0);return;}
-  try{v.currentTime=0;}catch(e){}play();
-}
-function bind(){v.muted=true;v.addEventListener('click',open);v.addEventListener('ended',restart);}
-function rebuild(){
-  var n=v.cloneNode(false);v.removeAttribute('src');v.load();
-  v.parentNode.replaceChild(n,v);v=n;bind();source(0);
-}
+function restart(){try{v.currentTime=0;}catch(e){}play();}
+function start(src){if(ready)return;ready=true;l.style.display='none';v.src=src;v.muted=true;play();}
 function download(){
-  if(!window.fetch)return;
-  fetch(SRC).then(function(r){if(!r.ok)throw 0;return r.blob();})
-  .then(function(b){mem=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));})
-  .catch(function(){setTimeout(download,15000);});
+  if(!window.XMLHttpRequest||!window.URL){start(SRC);return;}
+  var x=new XMLHttpRequest();x.open('GET',SRC);x.responseType='blob';
+  x.onprogress=function(e){if(e.lengthComputable)l.textContent='LOADING '+Math.floor(e.loaded/e.total*100)+'%';};
+  x.onload=function(){start(x.status===200?URL.createObjectURL(x.response):SRC);};
+  x.onerror=function(){start(SRC);};
+  x.send();
 }
+v.muted=true;v.addEventListener('click',open);v.addEventListener('ended',restart);
+still.style.display='block';
 setInterval(function(){
-  if(document.hidden)return;
+  if(!ready||document.hidden)return;
   if(v.duration&&v.currentTime>v.duration-0.6)restart();
   if(v.paused)play();
   if(Math.abs(v.currentTime-last)<0.01)stuck++;else stuck=0;
   last=v.currentTime;
-  /* never leave a black screen: cover a frozen video with a still */
-  document.getElementById('s').style.display=stuck>=8?'block':'none';
-  if(v.error){stuck=0;rebuild();}
-  else if(stuck===12&&mem&&v.getAttribute('src')!==mem){stuck=0;source(v.currentTime);}
-  else if(stuck===40){try{v.currentTime+=0.5;}catch(e){}play();}
-  else if(stuck>80){stuck=0;rebuild();}
-  if(dbg)dbg.textContent='t '+v.currentTime.toFixed(1)+' / '+(v.duration||0).toFixed(0)+'  ready '+v.readyState+'  net '+v.networkState+'  paused '+v.paused+'  memory '+!!mem+'  stuck '+stuck+'  error '+(v.error&&v.error.code);
+  still.style.display=stuck>=8||!v.currentTime?'block':'none';
+  if(dbg)dbg.textContent='t '+v.currentTime.toFixed(1)+' / '+(v.duration||0).toFixed(0)+'  ready '+v.readyState+'  paused '+v.paused+'  memory '+/^blob/.test(v.src)+'  stuck '+stuck+'  error '+(v.error&&v.error.code)+'  up '+Math.round((Date.now()-born)/1000)+'s';
 },250);
-var dbg=null;
+var born=Date.now(),dbg=null;
 if(/debug/.test(location.search)){dbg=document.createElement('div');dbg.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9;padding:8px;font:14px monospace;color:#fff;background:#000';document.body.appendChild(dbg);}
 
 /* gallery: endless in both directions */
 var N=42,cur=0,dx=0,x0=null,imgs=[],lastTouch=0;
-for(var i=1;i<=N;i++){var m=new Image();m.src='g/'+(i<10?'0':'')+i+'.jpg';m.draggable=false;g.appendChild(m);imgs.push(m);}
+for(var i=1;i<=N;i++){var m=new Image();m.dataset.src='g2/'+(i<10?'0':'')+i+'.jpg';m.style.display='none';m.draggable=false;g.appendChild(m);imgs.push(m);}
 function place(anim){
   var w=window.innerWidth;
   imgs.forEach(function(m,i){
     var k=((i-cur)%N+N)%N;if(k>N/2)k-=N;
-    m.style.transition=anim&&m.k!==undefined&&Math.abs(k-m.k)<=1&&Math.abs(k)<=1?'transform .3s ease-out':'none';
-    m.style.visibility=Math.abs(k)<=1?'visible':'hidden';
-    m.style.transform='translate3d('+(k*w+dx)+'px,0,0)';
+    if(Math.abs(k)>1){m.style.display='none';if(Math.abs(k)>2)m.removeAttribute('src');m.k=k;return;}
+    if(!m.getAttribute('src'))m.src=m.dataset.src;
+    m.style.transition=anim&&m.style.display==='block'&&Math.abs(k-m.k)<=1?'transform .3s ease-out':'none';
+    m.style.display='block';
+    m.style.transform='translateX('+(k*w+dx)+'px)';
     m.k=k;
   });
 }
@@ -105,8 +95,8 @@ window.addEventListener('keydown',function(e){
   cur=(cur+(e.key==='ArrowLeft'?-1:1)+N)%N;place(true);idle();
 });
 window.addEventListener('resize',function(){place(false);});
-document.addEventListener('visibilitychange',function(){if(!document.hidden){stuck=0;play();}});
-bind();play();download();
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&ready){stuck=0;play();}});
+download();
 </script>
 </body>
 </html>

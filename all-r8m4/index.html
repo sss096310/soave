@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOAVE photo selection</title><meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;color:#eee;font:14px/1.4 system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+header,footer{display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;flex-wrap:wrap}
+header b{letter-spacing:.2em}
+button,select{background:#222;color:#eee;border:1px solid #333;border-radius:99px;padding:8px 16px;font:inherit;cursor:pointer}
+.no{color:#ff6b6b}.yes{color:#5fe08a}
+footer button{padding:12px 24px;font-size:15px}
+main{flex:1;min-height:0;position:relative;overflow:hidden}
+.card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.card img{max-width:96%;max-height:100%;border-radius:10px;pointer-events:none}
+.stamp{position:absolute;top:16px;font-size:30px;font-weight:700;border:3px solid;border-radius:10px;padding:4px 16px;opacity:0;background:#111c}
+.card .yes{left:16px}.card .no{right:16px}
+.zoom{overflow:auto;cursor:zoom-out;touch-action:auto;display:block;text-align:center;z-index:3;background:#111}
+.zoom img{max-width:none;max-height:none;pointer-events:auto}
+#list{position:absolute;inset:0;overflow:auto;padding:16px;background:#111;z-index:5;user-select:text}
+#list h3{margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.grid figure{cursor:pointer}.grid img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px}
+.grid figcaption{font-size:11px;color:#999}
+#msg{display:flex;height:100%;align-items:center;justify-content:center;text-align:center;padding:24px}
+#start{position:fixed;inset:0;background:#111;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+#start b{letter-spacing:.3em;font-size:24px;padding-left:.3em}#start input{width:100%;max-width:300px;background:#222;border:1px solid #333;border-radius:99px;color:#eee;font:16px system-ui;padding:14px 20px;text-align:center;user-select:text}
+#start button,#send{background:#eee;color:#111}#start button{width:100%;max-width:300px;padding:14px;font-size:16px}#start p{color:#888;max-width:300px}
+[hidden]{display:none!important}
+</style></head><body>
+<form id="start"><b>SOAVE</b><p>Enter your name, pick the photos you like, then tap “Send”.</p><input id="who" placeholder="Your name" autocomplete="name" maxlength="40" required><button>Choose photos</button></form><header><b>SOAVE</b><button id="me"></button><span id="count"></span><button id="showList">Selected</button><button id="send">Send</button><span id="status"></span></header>
+<main><div id="msg">Loading</div><div class="card" id="card" hidden><img id="img" alt=""><span class="stamp yes">YES</span><span class="stamp no">NO</span></div><div id="list" hidden></div></main>
+<footer><button class="no" id="no">← No</button><button id="undo">Undo ↓</button><button class="yes" id="yes">Yes →</button></footer>
+<script>
+const $=i=>document.getElementById(i);let KEY='';
+let all=[],picks={},hist=[],cur,busy=false,saveErr=false,who='',sent='';
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSc4PZGtGzrCEFjX8ph930I890KpbuE-PMrjAWy2HNcWzjwZVA/formResponse';
+const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+function start(name){who=name;KEY='soave-all:'+name.toLowerCase();picks={};hist=[];sent=store(KEY+':sent')||'';const saved=store(KEY);
+  try{picks=JSON.parse(saved)||{}}catch(e){}
+  store('soave-pick-name',name);$('start').hidden=true;$('me').textContent=name;$('list').hidden=true;$('status').textContent='';render()}
+let sending=false;
+async function send(){
+  const sel=all.filter(p=>picks[p.id]===1);if(sending)return;
+  if(!sel.length){$('status').textContent='Pick at least one photo first';return}
+  const seen=all.filter(p=>p.id in picks).length,text='ALL CATALOG: '+sel.length+' selected, '+seen+' of '+all.length+' viewed\n'+sel.map(p=>p.n.replace('Session 2026-12-18','')).join(', ');
+  sending=true;$('status').textContent='Sending…';
+  try{await fetch(FORM,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.1667839987':who,'entry.1529030513':text})});
+    sent=text;store(KEY+':sent',text);$('status').textContent='Sent, thank you'}
+  catch(e){$('status').textContent='Not sent, check the connection and try again'}
+  sending=false}
+const keep=()=>{if(!who)return;try{localStorage.setItem(KEY,JSON.stringify(picks));saveErr=false}catch(e){saveErr=true}};
+function render(){
+  const left=all.filter(p=>!(p.id in picks));cur=left[0];
+  const yes=all.filter(p=>picks[p.id]===1).length;
+  $('count').textContent=(all.length-left.length)+' of '+all.length+' · selected '+yes+(saveErr?' · not saving, keep this page open':'');
+  $('showList').textContent=$('list').hidden?'Selected':'Back';
+  $('card').hidden=!cur;$('msg').hidden=!!cur;
+  if(!cur){$('msg').textContent='All done. Your selection is sent automatically.';if(who&&yes&&!sent.includes(', '+all.length+' of '))send();return}
+  if($('img').dataset.id!==cur.id){$('img').src='f/'+cur.f;$('img').dataset.id=cur.id}
+  left.slice(1,4).forEach(p=>{new Image().src='f/'+p.f});
+  $('card').style.transform='';$('card').classList.remove('zoom');stamp(0)
+}
+function save(){keep();$('status').textContent=''}
+function stamp(dx){const s=document.querySelectorAll('.stamp');s[0].style.opacity=Math.max(0,dx/100);s[1].style.opacity=Math.max(0,-dx/100)}
+function vote(v){
+  if(!who||!cur||busy||!$('list').hidden)return;busy=true;const id=cur.id,c=$('card');
+  c.classList.remove('zoom');stamp(v?100:-100);c.style.transition='transform .18s';c.style.transform=`translateX(${v?110:-110}%) rotate(${v?8:-8}deg)`;
+  setTimeout(()=>{picks[id]=v;hist.push(id);save();c.style.transition='';busy=false;render()},180);
+}
+function undo(){if(busy)return;const id=hist.pop();if(!id)return;delete picks[id];save();$('list').hidden=true;render()}
+function list(){
+  const L=$('list'),sel=all.filter(p=>picks[p.id]===1);L.textContent='';
+  const h=document.createElement('h3');h.textContent='Selected · '+sel.length;const g=document.createElement('div');g.className='grid';
+  sel.forEach(p=>{const fg=document.createElement('figure'),i=new Image(),c=document.createElement('figcaption');i.loading='lazy';i.src='t/'+p.f;c.textContent=p.n+' · remove';
+    fg.onclick=()=>{picks[p.id]=0;save();list();render()};fg.append(i,c);g.append(fg)});L.append(h,g)
+}
+$('send').onclick=send;$('me').onclick=()=>{$('who').value='';$('start').hidden=false;who=''};
+$('start').onsubmit=e=>{e.preventDefault();const n=$('who').value.trim();if(n&&all.length){$('who').blur();start(n)}};
+$('yes').onclick=()=>vote(1);$('no').onclick=()=>vote(0);$('undo').onclick=undo;
+$('showList').onclick=()=>{$('list').hidden=!$('list').hidden;if(!$('list').hidden)list();render()};
+addEventListener('keydown',e=>{if(e.repeat||!who)return;const k={ArrowRight:()=>vote(1),ArrowLeft:()=>vote(0),ArrowDown:undo,Backspace:undo}[e.key];if(k){e.preventDefault();k()}});
+let x0=null,dx=0;const c=$('card');
+c.onpointerdown=e=>{if(c.classList.contains('zoom')||busy)return;x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/40}deg)`;stamp(dx)};
+c.onpointerup=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>90)vote(dx>0?1:0);else{c.style.transform='';stamp(0);if(Math.abs(dx)<5){c.classList.add('zoom');dx=999}}};
+c.onpointercancel=()=>{x0=null;c.style.transform='';stamp(0)};
+c.onclick=()=>{if(c.classList.contains('zoom')){if(dx===999)dx=0;else c.classList.remove('zoom')}};
+(async()=>{
+  try{all=(await (await fetch('list.json')).json()).map(([f,n])=>({id:n,f,n}));$('who').value=store('soave-pick-name')||''}
+  catch(e){$('msg').textContent='Photos did not load. Please reload the page.'}
+})();
+</script></body></html>

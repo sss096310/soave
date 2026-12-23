@@ -86,7 +86,7 @@ c.onpointerup=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>90)vote(dx>0?1:0)
 c.onpointercancel=()=>{x0=null;c.style.transform='';stamp(0)};
 c.onclick=()=>{if(c.classList.contains('zoom')){if(dx===999)dx=0;else c.classList.remove('zoom')}};
 (async()=>{
-  try{all=(await (await fetch('list.json')).json()).map(([f,n])=>({id:n,f,n}));$('who').value=store('soave-pick-name')||''}
+  try{all=(await (await fetch('list.json',{cache:'no-cache'})).json()).map(([f,n])=>({id:n,f,n}));$('who').value=store('soave-pick-name')||''}
   catch(e){$('msg').textContent='Photos did not load. Please reload the page.'}
 })();
 </script></body></html>

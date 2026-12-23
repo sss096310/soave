@@ -35,7 +35,9 @@ const $=i=>document.getElementById(i);let KEY='';
 let all=[],picks={},hist=[],cur,busy=false,saveErr=false,who='',sent='';
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSc4PZGtGzrCEFjX8ph930I890KpbuE-PMrjAWy2HNcWzjwZVA/formResponse';
 const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
-function start(name){who=name;KEY='soave-pick:'+name.toLowerCase();picks={};hist=[];sent=store(KEY+':sent')||'';try{picks=JSON.parse(store(KEY))||{}}catch(e){}
+function start(name){who=name;KEY='soave-pick:'+name.toLowerCase();picks={};hist=[];sent=store(KEY+':sent')||'';let saved=store(KEY);const old=store('soave-pick-catalog');
+  if(!saved&&old){saved=old;store(KEY,old);try{localStorage.removeItem('soave-pick-catalog')}catch(e){}}
+  try{picks=JSON.parse(saved)||{}}catch(e){}
   store('soave-pick-name',name);$('start').hidden=true;$('me').textContent=name;$('list').hidden=true;$('status').textContent='';render()}
 let sending=false;
 async function send(){

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merry Christmas, Alicia</title>
+<meta name="claude:search" content="An interactive Christmas gift. The whole screen is a parcel in fine white paper with a satin bow; pull the ribbon and the bow unties, the paper folds open and a full-screen lookbook of photographs pages downwards.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f5f1">
+<meta property="og:title" content="Merry Christmas, Alicia">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sss096310.github.io/soave/alicia/">
+<meta property="og:image" content="https://sss096310.github.io/soave/alicia/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c93756' d='M16 16C8 4 1 7 2 16s7 9 14 0c7 9 13 9 14 0S24 4 16 16l7 14-7-8-7 8z'/%3E%3C/svg%3E">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Mono;src:url(mono.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Mono;src:url(mono600.woff2) format("woff2");font-weight:600}
+:root{color-scheme:only light;--paper:#f6f5f1;--red:#c93756;--ink:#0d0d0d}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--paper);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font:400 12px/1.2 Mono,system-ui,sans-serif;color:var(--ink)}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#gift,#wall{position:fixed;inset:0;width:100%;height:100%}
+#gift{z-index:2;display:block;cursor:default}
+#gift.near{cursor:grab}#gift.held{cursor:grabbing}
+#pull{position:fixed;z-index:3;left:0;top:0;padding:12px;border:0;background:none;color:inherit;font:inherit;white-space:nowrap;pointer-events:none;text-transform:uppercase;letter-spacing:.14em;transition:opacity .35s}
+#pull:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.busy #pull{opacity:0}
+#wall{overflow:hidden auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;background:var(--paper);visibility:hidden}
+#wall::-webkit-scrollbar{display:none}
+figure{position:relative;height:100%;margin:0;display:grid;grid-template:100%/100%;place-items:center;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+figure img{display:block;width:100%;height:100%;object-fit:cover}
+figure::after{content:"";position:absolute;inset:0;background:linear-gradient(#0d0d0d5c,#0d0d0d00 16%,#0d0d0d00 74%,#0d0d0d85)}
+@media(orientation:portrait){.wide img{height:auto}.wide::after{display:none}}
+@media(orientation:landscape){figure:not(.wide) img{width:auto;height:100%;max-width:100%}figure:not(.wide)::after{display:none}}
+.open #wall{visibility:visible}.open #gift{pointer-events:none}.done #gift,.done #pull{display:none}
+#logo,nav{position:fixed;z-index:1;color:var(--ink);opacity:0;visibility:hidden;transition:opacity .8s .3s,color .3s}
+.done #logo,.done nav{opacity:1;visibility:visible}.light #logo,.light nav{color:#fff}
+#logo{left:max(20px,2.4vw);top:max(24px,2.4vw);width:76px;fill:currentColor}
+nav{left:max(20px,2.4vw);right:max(20px,2.4vw);bottom:max(12px,1.4vw);display:flex;align-items:center;gap:24px;text-transform:uppercase;letter-spacing:.08em}
+#count{margin-right:auto}
+nav a,nav button{display:flex;align-items:center;height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;text-decoration:none;white-space:nowrap;cursor:pointer}
+nav a:focus-visible,button:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+@media(hover:hover){nav a:hover,nav button:hover{text-decoration:underline;text-underline-offset:5px}}
+</style>
+</head>
+<body>
+<h1>Merry Christmas, Alicia</h1>
+<main id="wall" aria-label="Photographs"></main>
+<canvas id="gift" aria-hidden="true"></canvas>
+<button id="pull">Pull the ribbon</button>
+<svg id="logo" viewBox="470.98 252.73 106.52 20.33" role="img" aria-label="soave"><path d="M 470.976562 265.949219 L 473.738281 265.332031 C 474.355469 268.777344 477.039062 270.523438 481.359375 270.523438 C 484.953125 270.523438 487.132812 269.285156 487.132812 267.4375 C 487.132812 265.65625 485.933594 264.785156 480.632812 263.914062 C 473.84375 262.824219 471.8125 261.375 471.8125 258.359375 C 471.8125 255.203125 475.191406 252.734375 479.90625 252.734375 C 484.84375 252.734375 488.875 255.421875 489.527344 258.976562 L 486.769531 259.523438 C 486.078125 256.945312 483.539062 255.273438 479.90625 255.273438 C 476.929688 255.273438 474.753906 256.65625 474.753906 258.359375 C 474.753906 259.777344 476.023438 260.429688 481.214844 261.300781 C 488.003906 262.460938 490.109375 264.277344 490.109375 267.398438 C 490.109375 270.773438 486.621094 273.0625 481.359375 273.0625 C 475.660156 273.0625 471.558594 270.339844 470.976562 265.949219 "/><path d="M 511.058594 262.898438 C 511.058594 258.324219 507.898438 255.347656 503.542969 255.347656 C 499.222656 255.347656 496.066406 258.324219 496.066406 262.898438 C 496.066406 267.472656 499.222656 270.449219 503.542969 270.449219 C 507.898438 270.449219 511.058594 267.472656 511.058594 262.898438 M 493.089844 262.898438 C 493.089844 257.054688 497.480469 252.734375 503.542969 252.734375 C 509.605469 252.734375 514.035156 257.054688 514.035156 262.898438 C 514.035156 268.78125 509.605469 273.0625 503.542969 273.0625 C 497.480469 273.0625 493.089844 268.78125 493.089844 262.898438 "/><path d="M 530.84375 265.800781 L 530.84375 261.59375 L 530.773438 261.59375 C 530.226562 262.574219 528.808594 263.117188 525.652344 263.734375 C 521.335938 264.566406 519.628906 265.472656 519.628906 267.363281 C 519.628906 269.433594 521.152344 270.414062 524.34375 270.414062 C 527.792969 270.414062 530.84375 268.238281 530.84375 265.800781 M 516.613281 267.363281 C 516.613281 263.984375 518.976562 262.386719 524.417969 261.449219 C 529.246094 260.613281 530.625 259.886719 530.625 258.398438 C 530.625 256.546875 528.738281 255.347656 525.800781 255.347656 C 522.460938 255.347656 520.171875 257.054688 519.589844 259.960938 L 516.722656 259.34375 C 517.449219 255.3125 520.972656 252.738281 525.800781 252.738281 C 530.664062 252.738281 533.820312 255.203125 533.820312 259.015625 L 533.820312 272.515625 L 530.953125 272.515625 L 530.953125 270.085938 L 530.882812 270.085938 C 529.570312 271.902344 526.777344 273.0625 523.730469 273.0625 C 519.300781 273.0625 516.613281 270.921875 516.613281 267.363281 "/><path d="M 544.746094 272.519531 L 535.273438 253.28125 L 538.539062 253.28125 L 546.125 269.179688 L 546.199219 269.179688 L 553.75 253.28125 L 556.980469 253.28125 L 547.507812 272.519531 Z M 544.746094 272.519531 "/><path d="M 574.445312 261.554688 C 574.191406 258.03125 571.175781 255.273438 567.472656 255.273438 C 563.445312 255.273438 560.503906 257.996094 560.289062 261.554688 Z M 557.238281 263.007812 C 557.238281 256.835938 561.449219 252.738281 567.472656 252.738281 C 573.175781 252.738281 577.492188 256.910156 577.492188 262.863281 L 577.492188 263.953125 L 560.25 263.953125 C 560.289062 267.835938 563.515625 270.523438 567.511719 270.523438 C 570.523438 270.523438 572.917969 269.179688 574.554688 266.417969 L 576.914062 267.980469 C 574.878906 271.355469 571.613281 273.0625 567.511719 273.0625 C 561.339844 273.0625 557.238281 269.109375 557.238281 263.007812 "/></svg>
+<nav><span id="count" aria-live="polite">1/20</span><a id="save" download>Download</a><button id="all">Download all</button></nav>
+<script type="module" src="wall.js"></script>
+<script type="module" src="gift.js"></script>
+</body>
+</html>
